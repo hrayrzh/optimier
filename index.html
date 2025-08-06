@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Универсальный HTML оптимизатор</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #0056b3;
+            background: #e3f2fd;
+        }
+        .upload-area.dragover {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin: 20px 0;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .tab {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-bottom: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .option {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .option label {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .option input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        .option small {
+            color: #6c757d;
+            display: block;
+            margin-top: 5px;
+        }
+        .precision-setting {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .precision-setting input[type="range"] {
+            flex: 1;
+        }
+        .progress {
+            margin: 20px 0;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            display: none;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #17a2b8; }
+        .warning { color: #856404; }
+        .stats {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #007bff;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .mode-selector {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .mode-btn {
+            background: #fff;
+            border: 2px solid #007bff;
+            color: #007bff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .mode-btn:hover {
+            background: #007bff;
+            color: white;
+        }
+        .mode-btn.active {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🚀 Универсальный HTML оптимизатор</h1>
+    <p>Извлечение base64 изображений + Оптимизация SVG + Сжатие файла</p>
+
+    <div class="upload-area" id="uploadArea">
+        <h3>📁 Загрузите HTML файл для анализа и оптимизации</h3>
+        <input type="file" id="fileInput" accept=".html,.htm" style="display: none;">
+    </div>
+
+    <div class="mode-selector" id="modeSelector" style="display: none;">
+        <h3>Выберите режим оптимизации:</h3>
+        <div class="mode-buttons">
+            <div class="mode-btn" data-mode="images">
+                🖼️ Извлечь изображения
+                <small style="display: block; margin-top: 5px;">Base64 → отдельные файлы</small>
+            </div>
+            <div class="mode-btn" data-mode="svg">
+                🎨 Оптимизировать SVG
+                <small style="display: block; margin-top: 5px;">Сжать векторную графику</small>
+            </div>
+            <div class="mode-btn active" data-mode="full">
+                ⚡ Полная оптимизация
+                <small style="display: block; margin-top: 5px;">Все возможности сразу</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabsContainer" style="display: none;">
+        <div class="tab active" data-tab="images">🖼️ Изображения</div>
+        <div class="tab" data-tab="svg">🎨 SVG</div>
+        <div class="tab" data-tab="general">📄 Общее</div>
+    </div>
+
+    <div id="options" style="display: none;">
+        <!-- Опции для изображений -->
+        <div class="tab-content active" data-content="images">
+            <h4>🖼️ Извлечение изображений</h4>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="extractBase64" checked>
+                        📤 Извлечь base64 изображения
+                    </label>
+                    <small>Конвертировать data:image в отдельные файлы</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="includeCSS" checked>
+                        🎨 Включить CSS background
+                    </label>
+                    <small>Извлечь изображения из CSS стилей</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="optimizeFormats" checked>
+                        🔄 Оптимизировать форматы
+                    </label>
+                    <small>Автоматически выбрать лучший формат файла</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Опции для SVG -->
+        <div class="tab-content" data-content="svg">
+            <h4>🎨 Оптимизация SVG</h4>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="optimizePaths" checked>
+                        🛤️ Оптимизировать пути
+                    </label>
+                    <small>Убрать лишние пробелы, сжать команды</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="reducePrecision" checked>
+                        📐 Уменьшить точность
+                    </label>
+                    <small>Округлить координаты до разумной точности</small>
+                    <div class="precision-setting">
+                        <span>Точность:</span>
+                        <input type="range" id="precisionRange" min="0" max="3" value="2" step="1">
+                        <span id="precisionValue">2</span>
+                        <small>знаков</small>
+                    </div>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="removeUnused" checked>
+                        🗑️ Удалить неиспользуемые элементы
+                    </label>
+                    <small>Убрать пустые группы, комментарии</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="extractLargeSVG" checked>
+                        📁 Вынести большие SVG
+                    </label>
+                    <small>SVG >50KB в отдельный файл</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Общие опции -->
+        <div class="tab-content" data-content="general">
+            <h4>📄 Общая оптимизация</h4>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="minifyHTML" checked>
+                        📄 Минифицировать HTML
+                    </label>
+                    <small>Убрать лишние пробелы и переносы</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="minifyCSS" checked>
+                        🎨 Минифицировать CSS
+                    </label>
+                    <small>Сжать стили в HTML</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="removeComments" checked>
+                        💬 Удалить комментарии
+                    </label>
+                    <small>Убрать HTML комментарии</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="removeFonts">
+                        🔤 Удалить встроенные шрифты
+                    </label>
+                    <small>⚠️ Заменить на системные шрифты</small>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="checkbox" id="removeEmptyElements" checked>
+                        🗂️ Удалить пустые элементы
+                    </label>
+                    <small>Убрать пустые div, span и другие теги</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="actionButtons" style="display: none;">
+        <button id="analyzeBtn">🔍 Анализировать файл</button>
+        <button id="optimizeBtn" disabled>🚀 Оптимизировать</button>
+        <button id="downloadBtn" disabled>📦 Скачать результат</button>
+        <button id="clearBtn">🗑️ Очистить</button>
+    </div>
+
+    <div class="progress" id="progress">
+        <div>Прогресс: <span id="progressText">0%</span></div>
+        <div style="background: #007bff; height: 10px; border-radius: 5px; margin-top: 5px;">
+            <div id="progressBar" style="background: #28a745; height: 100%; width: 0%; border-radius: 5px; transition: width 0.3s;"></div>
+        </div>
+    </div>
+
+    <div class="stats" id="stats" style="display: none;"></div>
+    <div class="log" id="log"></div>
+</div>
+
+<script>
+    let htmlFile = null;
+    let analysisData = null;
+    let optimizedResults = {
+        html: '',
+        extractedImages: [],
+        extractedSVG: '',
+        extractedCSS: ''
+    };
+    let currentMode = 'full';
+
+    // DOM элементы
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const modeSelector = document.getElementById('modeSelector');
+    const tabsContainer = document.getElementById('tabsContainer');
+    const options = document.getElementById('options');
+    const actionButtons = document.getElementById('actionButtons');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const optimizeBtn = document.getElementById('optimizeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const progress = document.getElementById('progress');
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const stats = document.getElementById('stats');
+    const log = document.getElementById('log');
+    const precisionRange = document.getElementById('precisionRange');
+    const precisionValue = document.getElementById('precisionValue');
+
+    // Инициализация
+    function init() {
+        setupEventListeners();
+        addLog('🚀 Универсальный HTML оптимизатор готов к работе!', 'success');
+    }
+
+    function setupEventListeners() {
+        // Загрузка файла
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        // Режимы работы
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectMode(btn.dataset.mode));
+        });
+
+        // Табы
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        // Кнопки действий
+        analyzeBtn.addEventListener('click', analyzeFile);
+        optimizeBtn.addEventListener('click', optimizeFile);
+        downloadBtn.addEventListener('click', downloadResults);
+        clearBtn.addEventListener('click', clearAll);
+
+        // Настройки
+        precisionRange.addEventListener('input', (e) => {
+            precisionValue.textContent = e.target.value;
+        });
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    }
+
+    function handleDragLeave() {
+        uploadArea.classList.remove('dragover');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        handleFile(e.dataTransfer.files[0]);
+    }
+
+    function handleFile(file) {
+        if (!file || !file.name.match(/\.(html|htm)$/i)) {
+            addLog('❌ Пожалуйста, выберите HTML файл', 'error');
+            return;
+        }
+
+        htmlFile = file;
+        addLog(`✅ Загружен файл: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`, 'success');
+
+        modeSelector.style.display = 'block';
+        actionButtons.style.display = 'block';
+        analyzeBtn.disabled = false;
+    }
+
+    function selectMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+
+        // Показываем соответствующие опции
+        if (mode === 'images') {
+            showOnlyTab('images');
+        } else if (mode === 'svg') {
+            showOnlyTab('svg');
+        } else {
+            showAllTabs();
+        }
+    }
+
+    function showOnlyTab(tabName) {
+        tabsContainer.style.display = 'flex';
+        options.style.display = 'block';
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.style.display = tab.dataset.tab === tabName ? 'block' : 'none';
+        });
+        switchTab(tabName);
+    }
+
+    function showAllTabs() {
+        tabsContainer.style.display = 'flex';
+        options.style.display = 'block';
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.style.display = 'block';
+        });
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.tab === tabName);
+        });
+
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.toggle('active', content.dataset.content === tabName);
+        });
+    }
+
+    function addLog(message, type = 'info') {
+        const div = document.createElement('div');
+        div.className = type;
+        div.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function updateProgress(percent, text) {
+        progressText.textContent = text;
+        progressBar.style.width = percent + '%';
+    }
+
+    async function analyzeFile() {
+        if (!htmlFile) return;
+
+        analyzeBtn.disabled = true;
+        progress.style.display = 'block';
+
+        addLog('🔍 Анализирую файл...', 'info');
+        updateProgress(10, 'Читаю HTML...');
+
+        try {
+            const htmlContent = await htmlFile.text();
+            const htmlSize = new Blob([htmlContent]).size;
+
+            updateProgress(30, 'Ищу base64 изображения...');
+
+            // Анализ base64 изображений
+            const base64Analysis = analyzeBase64Images(htmlContent);
+
+            updateProgress(50, 'Анализирую SVG элементы...');
+
+            // Анализ SVG
+            const svgAnalysis = analyzeSVGElements(htmlContent);
+
+            updateProgress(70, 'Анализирую общую структуру...');
+
+            // Общий анализ
+            const generalAnalysis = analyzeGeneral(htmlContent);
+
+            updateProgress(100, 'Анализ завершен!');
+
+            analysisData = {
+                fileSize: htmlSize,
+                base64: base64Analysis,
+                svg: svgAnalysis,
+                general: generalAnalysis
+            };
+
+            displayAnalysisResults();
+            optimizeBtn.disabled = false;
+
+        } catch (error) {
+            addLog(`❌ Ошибка анализа: ${error.message}`, 'error');
+        }
+
+        progress.style.display = 'none';
+        analyzeBtn.disabled = false;
+    }
+
+    function analyzeBase64Images(htmlContent) {
+        const base64Matches = htmlContent.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=\s]+/g) || [];
+        const totalSize = base64Matches.reduce((sum, match) => {
+            const data = match.split(',')[1];
+            return sum + (data ? (data.length * 3) / 4 : 0);
+        }, 0);
+
+        const formats = {};
+        base64Matches.forEach(match => {
+            const formatMatch = match.match(/data:image\/([^;]+);base64/);
+            if (formatMatch) {
+                const format = formatMatch[1];
+                formats[format] = (formats[format] || 0) + 1;
+            }
+        });
+
+        return {
+            count: base64Matches.length,
+            totalSize,
+            formats
+        };
+    }
+
+    function analyzeSVGElements(htmlContent) {
+        const svgMatches = htmlContent.match(/<svg[\s\S]*?<\/svg>/gi) || [];
+        const totalSize = svgMatches.reduce((sum, svg) => sum + svg.length, 0);
+
+        const pathData = htmlContent.match(/d="[^"]+"/g) || [];
+        const longPaths = pathData.filter(path => path.length > 100).length;
+
+        return {
+            count: svgMatches.length,
+            totalSize,
+            pathCount: pathData.length,
+            longPaths
+        };
+    }
+
+    function analyzeGeneral(htmlContent) {
+        const cssSize = (htmlContent.match(/<style[\s\S]*?<\/style>/gi) || [])
+            .reduce((sum, style) => sum + style.length, 0);
+
+        const commentsSize = (htmlContent.match(/<!--[\s\S]*?-->/g) || [])
+            .reduce((sum, comment) => sum + comment.length, 0);
+
+        const fontMatches = htmlContent.match(/@font-face[\s\S]*?}/g) || [];
+        const fontSize = fontMatches.reduce((sum, font) => sum + font.length, 0);
+
+        return {
+            cssSize,
+            commentsSize,
+            fontSize,
+            fontCount: fontMatches.length
+        };
+    }
+
+    function displayAnalysisResults() {
+        const data = analysisData;
+
+        stats.style.display = 'block';
+        stats.innerHTML = `
+                <h4>📊 Результаты анализа:</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div>
+                        <strong>📄 Файл:</strong><br>
+                        Размер: ${(data.fileSize / 1024).toFixed(1)} KB
+                    </div>
+                    <div>
+                        <strong>🖼️ Base64 изображения:</strong><br>
+                        Количество: ${data.base64.count}<br>
+                        Размер: ${(data.base64.totalSize / 1024).toFixed(1)} KB<br>
+                        Доля: ${((data.base64.totalSize / data.fileSize) * 100).toFixed(1)}%
+                    </div>
+                    <div>
+                        <strong>🎨 SVG элементы:</strong><br>
+                        Количество: ${data.svg.count}<br>
+                        Размер: ${(data.svg.totalSize / 1024).toFixed(1)} KB<br>
+                        Доля: ${((data.svg.totalSize / data.fileSize) * 100).toFixed(1)}%
+                    </div>
+                    <div>
+                        <strong>📄 CSS стили:</strong><br>
+                        Размер: ${(data.general.cssSize / 1024).toFixed(1)} KB<br>
+                        Доля: ${((data.general.cssSize / data.fileSize) * 100).toFixed(1)}%
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <strong>💡 Потенциальная экономия:</strong>
+                    <ul style="margin: 10px 0;">
+                        ${data.base64.count > 0 ? `<li>Base64 → файлы: ~${((data.base64.totalSize * 0.8) / 1024).toFixed(1)} KB</li>` : ''}
+                        ${data.svg.count > 0 ? `<li>Оптимизация SVG: ~${((data.svg.totalSize * 0.3) / 1024).toFixed(1)} KB</li>` : ''}
+                        ${data.general.cssSize > 5000 ? `<li>Минификация CSS: ~${((data.general.cssSize * 0.2) / 1024).toFixed(1)} KB</li>` : ''}
+                        ${data.general.fontSize > 0 ? `<li>Удаление шрифтов: ~${(data.general.fontSize / 1024).toFixed(1)} KB</li>` : ''}
+                    </ul>
+                </div>
+            `;
+
+        addLog(`📊 Анализ завершен: ${data.base64.count} base64, ${data.svg.count} SVG, ${(data.fileSize/1024).toFixed(1)} KB`, 'success');
+    }
+
+    async function optimizeFile() {
+        if (!htmlFile || !analysisData) return;
+
+        optimizeBtn.disabled = true;
+        progress.style.display = 'block';
+
+        addLog('🚀 Начинаю оптимизацию...', 'info');
+        updateProgress(5, 'Подготовка...');
+
+        try {
+            const htmlContent = await htmlFile.text();
+            let optimizedHTML = htmlContent;
+            const originalSize = new Blob([htmlContent]).size;
+
+            // Сброс результатов
+            optimizedResults = {
+                html: '',
+                extractedImages: [],
+                extractedSVG: '',
+                extractedCSS: ''
+            };
+
+            let stepProgress = 10;
+
+            // 1. Извлечение base64 изображений
+            if ((currentMode === 'full' || currentMode === 'images') && document.getElementById('extractBase64').checked) {
+                updateProgress(stepProgress, 'Извлекаю base64 изображения...');
+                const imageResults = await extractBase64Images(optimizedHTML);
+                optimizedHTML = imageResults.html;
+                optimizedResults.extractedImages = imageResults.images;
+                addLog(`📤 Извлечено ${imageResults.images.length} изображений`, 'success');
+                stepProgress += 20;
+            }
+
+            // 2. Оптимизация SVG
+            if ((currentMode === 'full' || currentMode === 'svg') && analysisData.svg.count > 0) {
+                updateProgress(stepProgress, 'Оптимизирую SVG...');
+                const svgResults = await optimizeSVG(optimizedHTML);
+                optimizedHTML = svgResults.html;
+                if (svgResults.extractedSVG) {
+                    optimizedResults.extractedSVG = svgResults.extractedSVG;
+                }
+                addLog(`🎨 SVG оптимизированы, экономия: ${(svgResults.savings/1024).toFixed(1)} KB`, 'success');
+                stepProgress += 25;
+            }
+
+            // 3. Общая оптимизация
+            if (currentMode === 'full') {
+                updateProgress(stepProgress, 'Применяю общую оптимизацию...');
+                optimizedHTML = applyGeneralOptimizations(optimizedHTML);
+                stepProgress += 20;
+            }
+
+            // 4. Финализация
+            updateProgress(90, 'Финализирую...');
+
+            // Добавляем ключи для внешних файлов
+            if (optimizedResults.extractedImages.length > 0) {
+                // Добавляем папку images в заголовок как комментарий
+                optimizedHTML = optimizedHTML.replace('</head>', '  <!-- Images extracted to images/ folder -->\n</head>');
+            }
+
+            if (optimizedResults.extractedSVG) {
+                optimizedHTML = optimizedHTML.replace('</head>', '  <!-- Large SVG extracted to external.svg -->\n</head>');
+            }
+
+            optimizedResults.html = optimizedHTML;
+            updateProgress(100, 'Оптимизация завершена!');
+
+            const finalSize = new Blob([optimizedHTML]).size;
+            const totalSavings = originalSize - finalSize;
+            const savingsPercent = (totalSavings / originalSize * 100).toFixed(1);
+
+            displayOptimizationResults(originalSize, finalSize, totalSavings, savingsPercent);
+            downloadBtn.disabled = false;
+
+        } catch (error) {
+            addLog(`❌ Ошибка оптимизации: ${error.message}`, 'error');
+        }
+
+        progress.style.display = 'none';
+        optimizeBtn.disabled = false;
+    }
+
+    async function extractBase64Images(htmlContent) {
+        const patterns = [
+            /<img[^>]*src\s*=\s*["']data:image\/([a-zA-Z0-9+]+);base64,([^"']+)["'][^>]*>/gi,
+            /<img[^>]*src\s*=\s*data:image\/([a-zA-Z0-9+]+);base64,([^\s>]+)[^>]*>/gi,
+            /background-image\s*:\s*url\(["']?data:image\/([a-zA-Z0-9+]+);base64,([^"')]+)["']?\)/gi,
+            /background\s*:[^;]*url\(["']?data:image\/([a-zA-Z0-9+]+);base64,([^"')]+)["']?\)/gi
+        ];
+
+        const matches = [];
+        let totalFound = 0;
+
+        // Поиск по всем паттернам
+        patterns.forEach((regex, patternIndex) => {
+            let match;
+            const currentRegex = new RegExp(regex.source, regex.flags);
+
+            while ((match = currentRegex.exec(htmlContent)) !== null) {
+                matches.push({
+                    fullMatch: match[0],
+                    format: match[1].toLowerCase(),
+                    data: match[2],
+                    index: totalFound++,
+                    type: patternIndex <= 1 ? 'img' : 'css'
+                });
+            }
+        });
+
+        const images = [];
+        const replacements = [];
+        let processedCount = 0;
+
+        for (let i = 0; i < matches.length; i++) {
+            const img = matches[i];
+
+            try {
+                // Очищаем base64
+                const cleanBase64 = img.data.replace(/\s/g, '');
+
+                // Определяем формат и расширение
+                let extension = img.format.toLowerCase();
+                let mimeType;
+
+                if (extension === 'jpeg') {
+                    extension = 'jpg';
+                    mimeType = 'image/jpeg';
+                } else if (extension === 'svg+xml' || extension === 'svg') {
+                    extension = 'svg';
+                    mimeType = 'image/svg+xml';
+                } else if (extension === 'avif') {
+                    extension = 'avif';
+                    mimeType = 'image/avif';
+                } else if (extension === 'webp') {
+                    extension = 'webp';
+                    mimeType = 'image/webp';
+                } else {
+                    mimeType = `image/${extension}`;
+                }
+
+                // Создаем blob
+                let blob;
+                if (extension === 'svg') {
+                    const svgText = atob(cleanBase64);
+                    blob = new Blob([svgText], { type: mimeType });
+                } else {
+                    const binaryString = atob(cleanBase64);
+                    const bytes = new Uint8Array(binaryString.length);
+                    for (let j = 0; j < binaryString.length; j++) {
+                        bytes[j] = binaryString.charCodeAt(j);
+                    }
+                    blob = new Blob([bytes], { type: mimeType });
+                }
+
+                if (blob.size < 100) continue; // Пропускаем слишком маленькие
+
+                const filename = `image_${String(processedCount + 1).padStart(3, '0')}.${extension}`;
+
+                images.push({
+                    filename,
+                    blob,
+                    size: blob.size,
+                    originalFormat: img.format
+                });
+
+                // Создаем замену
+                let replacement;
+                if (img.type === 'img') {
+                    replacement = img.fullMatch.replace(
+                        /src\s*=\s*["']?data:image\/[^;]+;base64,[^"'\s>]+["']?/gi,
+                        `src="images/${filename}"`
+                    );
+                } else {
+                    replacement = img.fullMatch.replace(
+                        /url\(["']?data:image\/[^;]+;base64,[^"')]+["']?\)/gi,
+                        `url(images/${filename})`
+                    );
+                }
+
+                replacements.push({
+                    original: img.fullMatch,
+                    replacement: replacement
+                });
+
+                processedCount++;
+
+            } catch (error) {
+                addLog(`⚠️ Ошибка обработки изображения ${i + 1}: ${error.message}`, 'warning');
+            }
+        }
+
+        // Применяем замены
+        let processedHTML = htmlContent;
+        replacements.forEach(replacement => {
+            processedHTML = processedHTML.replace(replacement.original, replacement.replacement);
+        });
+
+        return {
+            html: processedHTML,
+            images: images
+        };
+    }
+
+    async function optimizeSVG(htmlContent) {
+        const precision = parseInt(precisionRange.value);
+        let optimizedHTML = htmlContent;
+        let totalSavings = 0;
+        const originalSVGSize = (htmlContent.match(/<svg[\s\S]*?<\/svg>/gi) || [])
+            .reduce((sum, svg) => sum + svg.length, 0);
+
+        // Извлечение больших SVG (БЕЗ изменения самих SVG!)
+        let extractedSVG = '';
+        if (document.getElementById('extractLargeSVG').checked) {
+            const largeSVGs = [];
+            optimizedHTML = optimizedHTML.replace(/<svg[\s\S]*?<\/svg>/gi, (match) => {
+                if (match.length > 50000) { // Больше 50KB
+                    largeSVGs.push(match); // Сохраняем ПОЛНОСТЬЮ без изменений
+                    return `<!-- Large SVG moved to external.svg -->`;
+                }
+                return match;
+            });
+
+            if (largeSVGs.length > 0) {
+                extractedSVG = largeSVGs.join('\n');
+            }
+        }
+
+        // Оптимизация путей (ТОЛЬКО для оставшихся в HTML SVG)
+        if (document.getElementById('optimizePaths').checked) {
+            optimizedHTML = optimizedHTML.replace(/<svg[\s\S]*?<\/svg>/gi, (svgMatch) => {
+                // Оптимизируем только d атрибуты path элементов
+                return svgMatch.replace(/\sd="([^"]+)"/g, (match, pathData) => {
+                    const optimized = pathData
+                        .replace(/\s+/g, ' ')
+                        .replace(/\s*,\s*/g, ',')
+                        .replace(/\s*([MLHVCSQTAZmlhvcsqtaz])\s*/g, '$1')
+                        .trim();
+                    return ` d="${optimized}"`;
+                });
+            });
+        }
+
+        // Уменьшение точности (ТОЛЬКО числа в path и координатах)
+        if (document.getElementById('reducePrecision').checked) {
+            optimizedHTML = optimizedHTML.replace(/<svg[\s\S]*?<\/svg>/gi, (svgMatch) => {
+                // Округляем ТОЛЬКО числа в d атрибутах и базовых координатах
+                return svgMatch.replace(/\sd="([^"]+)"/g, (match, pathData) => {
+                    const optimized = pathData.replace(/-?\d+\.\d{3,}/g, (numMatch) => {
+                        const num = parseFloat(numMatch);
+                        return num.toFixed(precision).replace(/\.?0+$/, '');
+                    });
+                    return ` d="${optimized}"`;
+                })
+                    // Округляем координаты в других атрибутах (x, y, cx, cy, r и т.д.)
+                    .replace(/\s(x|y|cx|cy|r|width|height)="(-?\d+\.\d{3,})"/g, (match, attr, value) => {
+                        const num = parseFloat(value);
+                        const rounded = num.toFixed(precision).replace(/\.?0+$/, '');
+                        return ` ${attr}="${rounded}"`;
+                    });
+            });
+        }
+
+        // Удаление неиспользуемых элементов (осторожно!)
+        if (document.getElementById('removeUnused').checked) {
+            optimizedHTML = optimizedHTML.replace(/<svg[\s\S]*?<\/svg>/gi, (svgMatch) => {
+                // Удаляем только ЯВНО пустые группы
+                return svgMatch
+                    .replace(/<g[^>]*>\s*<\/g>/g, '')
+                    .replace(/<g[^>]*>\s*<!-- empty -->\s*<\/g>/g, '');
+            });
+
+            // Удаляем SVG комментарии
+            optimizedHTML = optimizedHTML.replace(/<!--[^>]*SVG[^>]*-->/gi, '');
+        }
+
+        const finalSVGSize = (optimizedHTML.match(/<svg[\s\S]*?<\/svg>/gi) || [])
+            .reduce((sum, svg) => sum + svg.length, 0);
+
+        totalSavings = originalSVGSize - finalSVGSize;
+
+        return {
+            html: optimizedHTML,
+            extractedSVG: extractedSVG,
+            savings: totalSavings
+        };
+    }
+
+    function applyGeneralOptimizations(htmlContent) {
+        let optimized = htmlContent;
+
+        // Минификация HTML
+        if (document.getElementById('minifyHTML').checked) {
+            optimized = optimized
+                .replace(/>\s+</g, '><')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Минификация CSS (с удалением пустых правил)
+        if (document.getElementById('minifyCSS').checked) {
+            optimized = optimized.replace(/<style[^>]*>([\s\S]*?)<\/style>/g, (match, css) => {
+                const minified = css
+                    // Удаляем комментарии
+                    .replace(/\/\*[\s\S]*?\*\//g, '')
+                    // Удаляем пустые @media правила
+                    .replace(/@media[^{]*{\s*}/g, '')
+                    // Удаляем другие пустые правила
+                    .replace(/[^}]*{\s*}/g, '')
+                    // Стандартная минификация
+                    .replace(/\s+/g, ' ')
+                    .replace(/\s*([{}:;,>+~@])\s*/g, '$1')
+                    .replace(/;}/g, '}')
+                    // Удаляем дублированные @media
+                    .replace(/(@media[^{]*{[^}]*})\1+/g, '$1')
+                    .trim();
+                return match.replace(css, minified);
+            });
+        }
+
+        // Удаление комментариев
+        if (document.getElementById('removeComments').checked) {
+            optimized = optimized.replace(/<!--(?!\s*(?:\[if [^\]]+\]|<!|>))[\s\S]*?-->/g, '');
+        }
+
+        // Удаление шрифтов
+        if (document.getElementById('removeFonts').checked) {
+            optimized = optimized.replace(/@font-face\s*{[^}]*src:\s*url\(data:font\/[^}]+}/g, '');
+            optimized = optimized.replace(/font-family:\s*[^;,}]*Roboto[^;,}]*/g,
+                'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif');
+        }
+
+        // Удаление пустых элементов
+        if (document.getElementById('removeEmptyElements').checked) {
+            // Удаляем пустые элементы (кроме самозакрывающихся)
+            const selfClosingTags = ['img', 'br', 'hr', 'input', 'meta', 'link', 'area', 'base', 'col', 'embed', 'source', 'track', 'wbr'];
+            optimized = optimized.replace(/<([^>\s\/]+)[^>]*>\s*<\/\1>/g, (match, tagName) => {
+                if (!selfClosingTags.includes(tagName.toLowerCase())) {
+                    return '';
+                }
+                return match;
+            });
+
+            // Удаляем пустые атрибуты (кроме важных)
+            optimized = optimized.replace(/\s+(\w+)=""\s*/g, (match, attr) => {
+                if (attr !== 'alt' && attr !== 'value' && attr !== 'placeholder' && attr !== 'title') {
+                    return ' ';
+                }
+                return match;
+            });
+        }
+
+        return optimized;
+    }
+
+    function displayOptimizationResults(originalSize, finalSize, totalSavings, savingsPercent) {
+        const results = optimizedResults;
+
+        stats.innerHTML = `
+                <h4>✅ Результаты оптимизации:</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div>
+                        <strong>📊 Размер файла:</strong><br>
+                        Было: ${(originalSize / 1024).toFixed(1)} KB<br>
+                        Стало: ${(finalSize / 1024).toFixed(1)} KB<br>
+                        <span style="color: #28a745;">Экономия: ${(totalSavings / 1024).toFixed(1)} KB (${savingsPercent}%)</span>
+                    </div>
+                    ${results.extractedImages.length > 0 ? `
+                    <div>
+                        <strong>🖼️ Изображения:</strong><br>
+                        Извлечено: ${results.extractedImages.length}<br>
+                        Размер: ${(results.extractedImages.reduce((sum, img) => sum + img.size, 0) / 1024).toFixed(1)} KB
+                    </div>` : ''}
+                    ${results.extractedSVG ? `
+                    <div>
+                        <strong>🎨 SVG:</strong><br>
+                        Извлечен external.svg<br>
+                        Размер: ${(results.extractedSVG.length / 1024).toFixed(1)} KB
+                    </div>` : ''}
+                    <div>
+                        <strong>📦 Итого:</strong><br>
+                        HTML: ${(finalSize / 1024).toFixed(1)} KB<br>
+                        ${results.extractedImages.length > 0 ? `Изображения: ${(results.extractedImages.reduce((sum, img) => sum + img.size, 0) / 1024).toFixed(1)} KB<br>` : ''}
+                        ${results.extractedSVG ? `SVG: ${(results.extractedSVG.length / 1024).toFixed(1)} KB<br>` : ''}
+                        <strong>Общий размер: ${((finalSize + (results.extractedSVG ? results.extractedSVG.length : 0)) / 1024).toFixed(1)} KB</strong>
+                    </div>
+                </div>
+            `;
+
+        addLog(`✅ Оптимизация завершена! Экономия: ${(totalSavings/1024).toFixed(1)} KB (${savingsPercent}%)`, 'success');
+    }
+
+    async function downloadResults() {
+        if (!optimizedResults.html) return;
+
+        addLog('📦 Создаю архив с результатами...', 'info');
+
+        try {
+            const zip = new JSZip();
+            const originalName = htmlFile.name.replace(/\.(html|htm)$/i, '');
+
+            // Добавляем оптимизированный HTML
+            zip.file(`${originalName}_optimized.html`, optimizedResults.html);
+
+            // Добавляем изображения
+            if (optimizedResults.extractedImages.length > 0) {
+                const imagesFolder = zip.folder('images');
+                optimizedResults.extractedImages.forEach(img => {
+                    imagesFolder.file(img.filename, img.blob);
+                });
+            }
+
+            // Добавляем внешний SVG
+            if (optimizedResults.extractedSVG) {
+                zip.file('external.svg', optimizedResults.extractedSVG);
+            }
+
+            // Создаем README
+            const readme = `# Оптимизированный HTML файл
+
+Исходный файл: ${htmlFile.name}
+Дата оптимизации: ${new Date().toLocaleString('ru-RU')}
+Режим оптимизации: ${currentMode === 'full' ? 'Полная оптимизация' : currentMode === 'images' ? 'Только изображения' : 'Только SVG'}
+
+## Результаты:
+- Исходный размер: ${(htmlFile.size/1024).toFixed(1)} KB
+- Оптимизированный HTML: ${(new Blob([optimizedResults.html]).size/1024).toFixed(1)} KB
+- Экономия: ${((htmlFile.size - new Blob([optimizedResults.html]).size)/1024).toFixed(1)} KB
+
+## Файлы:
+- ${originalName}_optimized.html - оптимизированный HTML файл
+${optimizedResults.extractedImages.length > 0 ? `- images/ - папка с ${optimizedResults.extractedImages.length} извлеченными изображениями\n` : ''}${optimizedResults.extractedSVG ? '- external.svg - извлеченные большие SVG элементы\n' : ''}
+
+## Инструкции:
+1. Распакуйте архив
+2. Поместите все файлы в одну папку
+3. Откройте ${originalName}_optimized.html в браузере
+
+${optimizedResults.extractedImages.length > 0 ? `## Извлеченные изображения (${optimizedResults.extractedImages.length}):
+${optimizedResults.extractedImages.map(img => `- ${img.filename} (${(img.size/1024).toFixed(1)} KB, ${img.originalFormat})`).join('\n')}
+` : ''}
+
+## Примененные оптимизации:
+${document.getElementById('extractBase64')?.checked ? '✅ Извлечение base64 изображений\n' : ''}${document.getElementById('optimizePaths')?.checked ? '✅ Оптимизация SVG путей\n' : ''}${document.getElementById('reducePrecision')?.checked ? `✅ Округление чисел до ${precisionRange.value} знаков\n` : ''}${document.getElementById('extractLargeSVG')?.checked ? '✅ Извлечение больших SVG\n' : ''}${document.getElementById('minifyHTML')?.checked ? '✅ Минификация HTML\n' : ''}${document.getElementById('minifyCSS')?.checked ? '✅ Минификация CSS + удаление пустых правил\n' : ''}${document.getElementById('removeComments')?.checked ? '✅ Удаление комментариев\n' : ''}${document.getElementById('removeFonts')?.checked ? '✅ Удаление встроенных шрифтов\n' : ''}${document.getElementById('removeEmptyElements')?.checked ? '✅ Удаление пустых элементов\n' : ''}
+
+Создано с помощью Универсального HTML оптимизатора`;
+
+            zip.file('README.txt', readme);
+
+            const content = await zip.generateAsync({
+                type: 'blob',
+                compression: 'DEFLATE',
+                compressionOptions: { level: 6 }
+            });
+
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${originalName}_optimized.zip`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            addLog('✅ Архив успешно скачан!', 'success');
+
+        } catch (error) {
+            addLog(`❌ Ошибка создания архива: ${error.message}`, 'error');
+        }
+    }
+
+    function clearAll() {
+        htmlFile = null;
+        analysisData = null;
+        optimizedResults = {
+            html: '',
+            extractedImages: [],
+            extractedSVG: '',
+            extractedCSS: ''
+        };
+
+        modeSelector.style.display = 'none';
+        tabsContainer.style.display = 'none';
+        options.style.display = 'none';
+        actionButtons.style.display = 'none';
+        progress.style.display = 'none';
+        stats.style.display = 'none';
+
+        analyzeBtn.disabled = true;
+        optimizeBtn.disabled = true;
+        downloadBtn.disabled = true;
+
+        log.innerHTML = '';
+        fileInput.value = '';
+
+        addLog('🗑️ Все данные очищены', 'info');
+    }
+
+    // Загружаем JSZip библиотеку
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    script.onload = () => {
+        init();
+    };
+    script.onerror = () => {
+        addLog('❌ Ошибка загрузки JSZip библиотеки', 'error');
+    };
+    document.head.appendChild(script);
+</script>
+</body>
+</html>
